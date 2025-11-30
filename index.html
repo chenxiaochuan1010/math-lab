@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✨ 爸爸的数学实验室</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            --card-bg: #ffffff;
+            --text-main: #2d3436;
+            --text-sub: #636e72;
+            --accent-color: #6c5ce7;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: var(--bg-gradient);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            text-align: center;
+            padding: 60px 20px 40px;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        h1 {
+            color: var(--text-main);
+            margin: 0;
+            font-size: 2.5rem;
+            letter-spacing: 2px;
+        }
+
+        p.subtitle {
+            color: var(--text-sub);
+            font-size: 1.1rem;
+            margin-top: 10px;
+        }
+
+        /* Grid Layout */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            width: 90%;
+            max-width: 1000px;
+            padding: 20px;
+        }
+
+        /* Card Styling */
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 30px;
+            text-decoration: none;
+            color: inherit;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(108, 92, 231, 0.2);
+            border-color: var(--accent-color);
+        }
+
+        .icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover .icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .card h2 {
+            margin: 0 0 10px 0;
+            font-size: 1.4rem;
+            color: var(--text-main);
+        }
+
+        .card p {
+            margin: 0;
+            color: var(--text-sub);
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .tag {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #ffeaa7;
+            color: #d35400;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover .tag {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        footer {
+            margin-top: auto;
+            padding: 40px;
+            color: var(--text-sub);
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🧪 数学探索实验室</h1>
+        <p class="subtitle">这里有好多好玩的图形和公式，快来试一试！</p>
+    </header>
+
+    <div class="grid-container" id="appGrid">
+        </div>
+
+    <footer>
+        Designed for Learning ❤️
+    </footer>
+
+    <script>
+        // ==========================================
+        // 🔧 爸爸配置区 (在此处添加新页面)
+        // ==========================================
+        const appList = [
+            {
+                title: "几何图形变身器",
+                desc: "梯形、平行四边形、长方形... 看看它们是怎么变身的！",
+                icon: "🎨",
+                file: "shape.html",
+                color: "#e17055" // 可选: 为不同卡片配置不同主题色
+            },
+            {
+                title: "追及问题模拟器",
+                desc: "兔子能追上乌龟吗？看得见的“路程差”和“速度差”。",
+                icon: "🐇",
+                file: "chase.html",
+                color: "#00b894"
+            },
+            // 如果您以后做了新页面，就在这里复制一段：
+            /*
+            {
+                title: "新的工具名字",
+                desc: "简单的介绍写在这里",
+                icon: "🚀",
+                file: "new_file.html"
+            }, 
+            */
+        ];
+
+        // ==========================================
+        // ⚙️ 下面是自动生成代码，通常不需要修改
+        // ==========================================
+        const grid = document.getElementById('appGrid');
+
+        appList.forEach(app => {
+            const card = document.createElement('a');
+            card.className = 'card';
+            card.href = app.file;
+            
+            // Generate HTML content
+            card.innerHTML = `
+                <div class="tag">GO!</div>
+                <div class="icon">${app.icon}</div>
+                <h2>${app.title}</h2>
+                <p>${app.desc}</p>
+            `;
+            
+            grid.appendChild(card);
+        });
+    </script>
+
+</body>
+</html>

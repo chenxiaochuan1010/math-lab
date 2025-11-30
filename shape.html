@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>几何图形变身器</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; flex-direction: column; align-items: center; background-color: #f0f8ff; color: #333; }
+        h2 { color: #2c3e50; }
+        .controls { margin: 20px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+        button { padding: 10px 20px; font-size: 16px; border: none; border-radius: 20px; cursor: pointer; transition: transform 0.2s; background-color: #3498db; color: white; box-shadow: 0 4px #2980b9; }
+        button:active { transform: translateY(4px); box-shadow: 0 0 #2980b9; }
+        button:hover { background-color: #2980b9; }
+        .canvas-container { position: relative; width: 400px; height: 300px; background: white; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); display: flex; justify-content: center; align-items: center; }
+        canvas { border: 1px dashed #ccc; border-radius: 10px; }
+        .info-box { margin-top: 20px; padding: 20px; background: white; border-radius: 10px; width: 360px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .info-title { font-weight: bold; font-size: 1.2em; color: #e67e22; margin-bottom: 10px; }
+        ul { list-style-type: none; padding: 0; }
+        li { margin-bottom: 8px; padding-left: 20px; position: relative; }
+        li::before { content: "✅"; position: absolute; left: 0; }
+        .highlight { color: #e74c3c; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <h2>🎨 几何图形变身器</h2>
+    <p>点击下面的按钮，观察图形的变化！</p>
+
+    <div class="controls">
+        <button onclick="setShape('trapezoid')">梯形</button>
+        <button onclick="setShape('parallelogram')">平行四边形</button>
+        <button onclick="setShape('rectangle')">长方形</button>
+        <button onclick="setShape('square')">正方形</button>
+    </div>
+
+    <div class="canvas-container">
+        <canvas id="shapeCanvas" width="350" height="250"></canvas>
+    </div>
+
+    <div class="info-box" id="infoBox">
+        <div class="info-title" id="infoTitle">请选择一个图形</div>
+        <ul id="infoList"></ul>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('shapeCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        function drawGrid() {
+            ctx.strokeStyle = '#f0f0f0';
+            ctx.lineWidth = 1;
+            for(let i=0; i<canvas.width; i+=25) { ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i, canvas.height); ctx.stroke(); }
+            for(let i=0; i<canvas.height; i+=25) { ctx.beginPath(); ctx.moveTo(0,i); ctx.lineTo(canvas.width, i); ctx.stroke(); }
+        }
+
+        function clearCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawGrid();
+        }
+
+        function drawPoly(points, color) {
+            clearCanvas();
+            ctx.beginPath();
+            ctx.moveTo(points[0].x, points[0].y);
+            for(let i=1; i<points.length; i++) ctx.lineTo(points[i].x, points[i].y);
+            ctx.closePath();
+            
+            ctx.fillStyle = color + '40'; // Transparent fill
+            ctx.fill();
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = color;
+            ctx.stroke();
+
+            // Draw vertices
+            ctx.fillStyle = color;
+            points.forEach(p => {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        function setShape(type) {
+            const list = document.getElementById('infoList');
+            const title = document.getElementById('infoTitle');
+            list.innerHTML = '';
+            
+            // Center coordinates roughly: 175, 125
+            let p1, p2, p3, p4;
+
+            if (type === 'trapezoid') {
+                // Isosceles Trapezoid
+                drawPoly([{x: 100, y: 80}, {x: 250, y: 80}, {x: 300, y: 180}, {x: 50, y: 180}], '#e67e22');
+                title.innerText = "我是：梯形 (Trapezoid)";
+                list.innerHTML = `
+                    <li>我有四条边。</li>
+                    <li><span class="highlight">只有一组</span>对边是平行的（上下两条边）。</li>
+                    <li>另外两组边不平行。</li>
+                `;
+            } else if (type === 'parallelogram') {
+                drawPoly([{x: 80, y: 80}, {x: 280, y: 80}, {x: 240, y: 180}, {x: 40, y: 180}], '#27ae60');
+                title.innerText = "我是：平行四边形 (Parallelogram)";
+                list.innerHTML = `
+                    <li>我有四条边。</li>
+                    <li><span class="highlight">两组对边</span>分别平行。</li>
+                    <li>我的对角是相等的。</li>
+                    <li>如果不直立，我就不是长方形。</li>
+                `;
+            } else if (type === 'rectangle') {
+                drawPoly([{x: 50, y: 80}, {x: 300, y: 80}, {x: 300, y: 180}, {x: 50, y: 180}], '#2980b9');
+                title.innerText = "我是：长方形 (Rectangle)";
+                list.innerHTML = `
+                    <li>我也是平行四边形（两组对边平行）。</li>
+                    <li>但我很特别：<span class="highlight">我有4个直角 (90°)</span>。</li>
+                    <li>我的对边长度相等。</li>
+                `;
+            } else if (type === 'square') {
+                drawPoly([{x: 125, y: 75}, {x: 225, y: 75}, {x: 225, y: 175}, {x: 125, y: 175}], '#8e44ad');
+                title.innerText = "我是：正方形 (Square)";
+                list.innerHTML = `
+                    <li>我也是平行四边形。</li>
+                    <li>我也是长方形（有4个直角）。</li>
+                    <li>但我最特别：<span class="highlight">我的4条边都一样长</span>。</li>
+                    <li>我是最完美的四边形！</li>
+                `;
+            }
+        }
+        
+        // Init
+        drawGrid();
+    </script>
+</body>
+</html>
