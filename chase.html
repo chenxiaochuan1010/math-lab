@@ -5,21 +5,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>追及问题可视化：路程差与速度差</title>
     <style>
-        body { font-family: 'Segoe UI', sans-serif; display: flex; flex-direction: column; align-items: center; background-color: #fff9c4; color: #333; }
-        .container { background: white; padding: 20px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 600px; text-align: center; }
-        canvas { background: #f0f0f0; border-radius: 10px; margin: 10px 0; border: 2px solid #ccc; }
-        .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; text-align: left; background: #fafafa; padding: 15px; border-radius: 10px; margin-bottom: 10px; }
+        body { font-family: 'Segoe UI', 'PingFang SC', sans-serif; display: flex; flex-direction: column; align-items: center; background-color: #fff9c4; color: #333; margin: 0; padding: 20px; }
+        .container { background: white; padding: 25px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 100%; max-width: 600px; text-align: center; box-sizing: border-box; }
+        h2 { margin-top: 0; color: #333; }
+        canvas { background: #f0f0f0; border-radius: 10px; margin: 15px 0; border: 2px solid #ccc; width: 100%; }
+        .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; text-align: left; background: #fafafa; padding: 20px; border-radius: 15px; margin-bottom: 15px; }
         .control-group { margin-bottom: 5px; }
-        label { font-weight: bold; display: block; margin-bottom: 5px; font-size: 0.9em; }
-        input[type=range] { width: 100%; }
+        label { font-weight: bold; display: block; margin-bottom: 8px; font-size: 0.95em; color: #555; }
+        input[type=range] { width: 100%; cursor: pointer; }
         .values { float: right; color: #2196F3; font-weight: bold; }
-        button { grid-column: span 2; padding: 12px; background-color: #ff5722; color: white; border: none; border-radius: 8px; font-size: 18px; cursor: pointer; transition: 0.2s; }
-        button:hover { background-color: #f4511e; }
-        button:disabled { background-color: #ccc; cursor: not-allowed; }
+        button { grid-column: span 2; padding: 15px; background-color: #ff5722; color: white; border: none; border-radius: 10px; font-size: 18px; font-weight: bold; cursor: pointer; transition: 0.2s; box-shadow: 0 4px #e64a19; }
+        button:hover { background-color: #f4511e; transform: translateY(-2px); box-shadow: 0 6px #e64a19; }
+        button:active { transform: translateY(0); box-shadow: 0 0 #e64a19; }
+        button:disabled { background-color: #ccc; box-shadow: none; cursor: not-allowed; transform: none; }
         
-        .formula-box { background: #e3f2fd; padding: 15px; border-radius: 10px; margin-top: 10px; text-align: left; }
-        .highlight { color: #d32f2f; font-weight: bold; font-size: 1.2em; }
-        .status-bar { font-family: monospace; font-size: 16px; margin-top: 5px; color: #555; }
+        .formula-box { background: #e3f2fd; padding: 20px; border-radius: 15px; margin-top: 15px; text-align: left; border-left: 5px solid #2196F3; }
+        .highlight { color: #d32f2f; font-weight: bold; font-size: 1.2em; margin: 0 3px; }
+        .status-bar { font-family: 'Monaco', monospace; font-size: 16px; margin: 10px 0; color: #555; font-weight: bold; min-height: 24px; }
+        
+        /* Mobile adjust */
+        @media (max-width: 500px) {
+            .controls { grid-template-columns: 1fr; }
+            button { grid-column: span 1; }
+        }
     </style>
 </head>
 <body>
@@ -29,12 +37,12 @@
     
     <div class="controls">
         <div class="control-group">
-            <label>🐢 乌龟速度 (慢): <span id="valV2" class="values">3</span> m/s</label>
-            <input type="range" id="v2" min="1" max="5" value="3" oninput="updateParams()">
+            <label>🐢 乌龟速度 (慢): <span id="valV2" class="values">5</span> m/s</label>
+            <input type="range" id="v2" min="1" max="5" value="5" oninput="updateParams()">
         </div>
         <div class="control-group">
-            <label>🐇 兔子速度 (快): <span id="valV1" class="values">8</span> m/s</label>
-            <input type="range" id="v1" min="6" max="15" value="8" oninput="updateParams()">
+            <label>🐇 兔子速度 (快): <span id="valV1" class="values">10</span> m/s</label>
+            <input type="range" id="v1" min="6" max="15" value="10" oninput="updateParams()">
         </div>
         <div class="control-group" style="grid-column: span 2;">
             <label>📏 它们相距 (路程差): <span id="valDist" class="values">100</span> 米</label>
@@ -43,16 +51,16 @@
         <button id="btnStart" onclick="toggleAnimation()">🎬 开始追赶！</button>
     </div>
 
-    <canvas id="gameCanvas" width="560" height="200"></canvas>
+    <canvas id="gameCanvas" width="560" height="220"></canvas>
 
     <div class="status-bar" id="statusBar">准备就绪...</div>
 
     <div class="formula-box">
-        <p><strong>🧠 核心公式理解：</strong></p>
+        <p style="margin-top:0"><strong>🧠 核心公式理解：</strong></p>
         <p>兔子每秒比乌龟多跑：<span id="speedDiffDisp" class="highlight">5</span> 米 (速度差)</p>
         <p>由于相距 <span id="distDisp" class="highlight">100</span> 米 (路程差)</p>
         <p>追上需要的时间 = <span class="highlight">路程差 ÷ 速度差</span></p>
-        <p>计算：<span id="calcDisp">100 ÷ 5 = 20 秒</span></p>
+        <p style="margin-bottom:0">计算：<span id="calcDisp">100 ÷ 5 = 20.0 秒</span></p>
     </div>
 </div>
 
@@ -60,16 +68,18 @@
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
     
-    let vRabbit = 8;
-    let vTurtle = 3;
+    // Variables
+    let vRabbit = 10;
+    let vTurtle = 5;
     let initGap = 100;
     
     let rabbitPos = 0;
-    let turtlePos = 100; // Starts ahead
-    let time = 0;
+    let turtlePos = 100;
+    let currentTime = 0;
     let isRunning = false;
     let animationId;
-    let scale = 2; // pixel per meter
+    let scale = 1.8; // Scale for drawing
+    let exactFinishTime = 0; // Pre-calculated accurate time
 
     function updateParams() {
         if(isRunning) return;
@@ -81,73 +91,74 @@
         document.getElementById('valV1').innerText = vRabbit;
         document.getElementById('valDist').innerText = initGap;
         
-        updateFormula();
+        calculateFormula();
         resetPositions();
         draw();
     }
 
-    function updateFormula() {
+    function calculateFormula() {
         const diff = vRabbit - vTurtle;
-        const timeNeeded = (initGap / diff).toFixed(1);
+        exactFinishTime = initGap / diff; // Theoretical precise time
+        
         document.getElementById('speedDiffDisp').innerText = diff;
         document.getElementById('distDisp').innerText = initGap;
-        document.getElementById('calcDisp').innerText = `${initGap} ÷ ${diff} = ${timeNeeded} 秒`;
+        document.getElementById('calcDisp').innerText = `${initGap} ÷ ${diff} = ${exactFinishTime.toFixed(1)} 秒`;
     }
 
     function resetPositions() {
         rabbitPos = 0;
         turtlePos = initGap;
-        time = 0;
-        document.getElementById('statusBar').innerText = `时间: 0.0 秒 | 距离还剩: ${initGap} 米`;
+        currentTime = 0;
+        document.getElementById('statusBar').innerText = `⏱️ 时间: 0.0 秒 | ↔️ 距离还剩: ${initGap} 米`;
     }
 
     function draw() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        // Clear background
+        ctx.fillStyle = "#f0f0f0";
+        ctx.fillRect(0,0,canvas.width, canvas.height);
         
-        // Draw Track
+        // Draw Track Line
         ctx.strokeStyle = '#999';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(20, 100);
-        ctx.lineTo(540, 100);
+        ctx.moveTo(20, 120);
+        ctx.lineTo(540, 120);
         ctx.stroke();
 
-        // Finish Line logic (dynamic based on catch up point could be far, so we just track relative)
+        // Calculate visual offset to keep runners in view
+        // Logic: Camera follows the midpoint between runners
+        let centerPoint = (rabbitPos + turtlePos) / 2 * scale;
+        let cameraOffset = 280 - centerPoint; 
         
-        // Convert logic positions to canvas pixels
-        // We shift the view so the Rabbit stays on left initially to fit long runs
-        // Viewport offset: we want to keep the "action" centered if possible, 
-        // but for simplicity, let's just scale down so it fits or wrap.
-        // Better: Make the camera follow the midpoint?
-        // Simplest for kids: Fixed scale, if they run off screen, it stops.
+        // Clamp camera so we don't see negative space at start
+        if (cameraOffset > 20) cameraOffset = 20;
+
+        const rX = cameraOffset + rabbitPos * scale;
+        const tX = cameraOffset + turtlePos * scale;
+
+        // Draw Runners
+        ctx.font = "36px Arial";
         
-        // Let's use a dynamic offset to keep them in frame if they go too far
-        let offsetX = 20;
-        if (rabbitPos * scale > 400) {
-            offsetX = 20 - (rabbitPos * scale - 400);
-        }
+        // Rabbit
+        ctx.fillText("🐇", rX, 110);
+        ctx.fillStyle = "#e64a19";
+        ctx.font = "bold 14px Arial";
+        ctx.fillText(`跑了 ${rabbitPos.toFixed(1)}m`, rX, 70);
 
-        const rX = offsetX + rabbitPos * scale;
-        const tX = offsetX + turtlePos * scale;
-
-        // Draw Rabbit
-        ctx.font = "30px Arial";
-        ctx.fillText("🐇", rX, 90);
-        ctx.fillStyle = "#ff5722";
-        ctx.fillText(`跑了 ${rabbitPos.toFixed(0)}m`, rX, 60);
-
-        // Draw Turtle
-        ctx.fillText("🐢", tX, 90);
-        ctx.fillStyle = "#2196F3";
-        ctx.fillText(`跑了 ${turtlePos.toFixed(0)}m`, tX, 130);
+        // Turtle
+        ctx.font = "36px Arial";
+        ctx.fillText("🐢", tX, 110);
+        ctx.fillStyle = "#1976D2";
+        ctx.font = "bold 14px Arial";
+        ctx.fillText(`跑了 ${turtlePos.toFixed(1)}m`, tX, 150);
 
         // Draw The "Gap" (Distance Difference)
-        if (tX > rX) {
+        if (tX > rX + 5) { // Only draw if gap is visible
             ctx.beginPath();
-            ctx.moveTo(rX + 30, 90); // Rabbit front
-            ctx.lineTo(tX, 90);      // Turtle back
+            ctx.moveTo(rX + 40, 100); 
+            ctx.lineTo(tX, 100);     
             ctx.strokeStyle = "#d32f2f";
-            ctx.lineWidth = 4;
+            ctx.lineWidth = 3;
             ctx.setLineDash([5, 5]);
             ctx.stroke();
             ctx.setLineDash([]);
@@ -156,49 +167,66 @@
             const gap = turtlePos - rabbitPos;
             ctx.fillStyle = "#d32f2f";
             ctx.font = "bold 16px Arial";
-            ctx.fillText(`还差: ${gap.toFixed(1)} 米`, (rX + tX)/2 - 30, 80);
+            ctx.fillText(`还差: ${gap.toFixed(1)} 米`, (rX + tX)/2 + 10, 90);
         }
     }
 
     function loop() {
         if (!isRunning) return;
 
-        // Time step: 0.05 seconds per frame for smoothness
-        const dt = 0.05; 
-        time += dt;
+        // Time step: 0.02 seconds per frame for higher precision
+        const dt = 0.02; 
+        currentTime += dt;
         
+        // Check if we passed the finish line in this frame
+        if (currentTime >= exactFinishTime) {
+            finish();
+            return;
+        }
+
         rabbitPos += vRabbit * dt;
         turtlePos += vTurtle * dt;
 
         const gap = turtlePos - rabbitPos;
-        document.getElementById('statusBar').innerText = `时间: ${time.toFixed(1)} 秒 | 距离还剩: ${Math.max(0, gap).toFixed(1)} 米`;
-
-        if (gap <= 0.5) { // Catch up!
-            isRunning = false;
-            rabbitPos = turtlePos; // Snap
-            draw();
-            document.getElementById('btnStart').innerText = "✅ 追上了！重置";
-            document.getElementById('btnStart').disabled = false;
-            document.getElementById('statusBar').innerText = `🎉 在 ${time.toFixed(1)} 秒时追上了！`;
-            return;
-        }
+        document.getElementById('statusBar').innerText = `⏱️ 时间: ${currentTime.toFixed(1)} 秒 | ↔️ 距离还剩: ${Math.max(0, gap).toFixed(1)} 米`;
 
         draw();
         animationId = requestAnimationFrame(loop);
     }
 
-    function toggleAnimation() {
-        if (isRunning) return;
+    function finish() {
+        isRunning = false;
         
+        // SNAP to exact values to ensure math matches UI
+        currentTime = exactFinishTime;
+        // Rabbit catches Turtle exactly at this time
+        rabbitPos = vRabbit * exactFinishTime;
+        turtlePos = initGap + (vTurtle * exactFinishTime); 
+
+        draw(); // Redraw one last time with perfect positions
+
         const btn = document.getElementById('btnStart');
+        btn.innerText = "✅ 追上了！(点击重置)";
+        btn.style.backgroundColor = "#4caf50";
+        btn.disabled = false;
+        
+        document.getElementById('statusBar').innerHTML = `🎉 <span style="color:#d32f2f; font-size:1.1em">正好在 ${currentTime.toFixed(1)} 秒时追上了！</span>`;
+    }
+
+    function toggleAnimation() {
+        const btn = document.getElementById('btnStart');
+        
         if (btn.innerText.includes("重置")) {
             resetPositions();
             draw();
             btn.innerText = "🎬 开始追赶！";
+            btn.style.backgroundColor = "#ff5722";
         } else {
+            if (isRunning) return;
             isRunning = true;
             btn.disabled = true;
             btn.innerText = "🏃‍♂️ 正在追赶...";
+            btn.style.backgroundColor = "#ff5722";
             loop();
         }
     }
